@@ -15,23 +15,29 @@ class ApiService {
    * @param {Blob} audioBlob - The audio file to process
    * @param {string} formType - Type of medical form
    * @param {string} language - Language preference
+   * @param {boolean} translateToEnglish - Whether to translate to English
+   * @param {boolean} keepOriginal - Whether to keep original text alongside translation
    * @returns {Promise<Object>} - Processed medical record
    */
-  async processAudio(audioBlob, formType, language) {
+  async processAudio(audioBlob, formType, language, translateToEnglish = true, keepOriginal = true) {
     console.log('🎵 Starting audio processing...');
     console.log('Audio blob size:', audioBlob.size);
     console.log('Audio blob type:', audioBlob.type);
     console.log('Form type:', formType);
     console.log('Language:', language);
-    
+    console.log('Translate to English:', translateToEnglish);
+    console.log('Keep original:', keepOriginal);
+
     try {
       const formData = new FormData();
       formData.append('audio', audioBlob, 'audio.wav');
       formData.append('form_type', formType);
       formData.append('language', language);
+      formData.append('translate_to_english', translateToEnglish ? 'true' : 'false');
+      formData.append('keep_original', keepOriginal ? 'true' : 'false');
 
       console.log('📤 Sending request to:', `${this.baseURL}/api/process-audio`);
-      
+
       const response = await fetch(`${this.baseURL}/api/process-audio`, {
         method: 'POST',
         body: formData,
@@ -50,7 +56,7 @@ class ApiService {
     } catch (error) {
       console.error('❌ Error processing audio:', error);
       console.log('🔄 Falling back to mock data...');
-      
+
       // Return mock data for development/demo purposes
       return this.getMockResponse(formType, language);
     }
@@ -64,10 +70,10 @@ class ApiService {
     try {
       console.log('📥 Fetching records from:', `${this.baseURL}/api/records`);
       const response = await fetch(`${this.baseURL}/api/records`);
-      
+
       console.log('📥 Response status:', response.status);
       console.log('📥 Response ok:', response.ok);
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -93,7 +99,7 @@ class ApiService {
   async getRecordsByType(formType) {
     try {
       const response = await fetch(`${this.baseURL}/api/records?type=${formType}`);
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -102,7 +108,7 @@ class ApiService {
       return records;
     } catch (error) {
       console.error('Error fetching records by type:', error);
-      return this.getMockRecords().filter(record => 
+      return this.getMockRecords().filter(record =>
         record.form_type.toLowerCase().includes(formType.replace('_', ' '))
       );
     }
@@ -119,7 +125,7 @@ class ApiService {
       const response = await fetch(
         `${this.baseURL}/api/records?start_date=${startDate}&end_date=${endDate}`
       );
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -139,7 +145,7 @@ class ApiService {
   async getStatistics() {
     try {
       const response = await fetch(`${this.baseURL}/api/statistics`);
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -178,7 +184,7 @@ class ApiService {
   async saveRecord(record) {
     try {
       console.log('💾 Saving record to database...', record);
-      
+
       const response = await fetch(`${this.baseURL}/api/records`, {
         method: 'POST',
         headers: {
@@ -196,7 +202,7 @@ class ApiService {
       return savedRecord;
     } catch (error) {
       console.error('❌ Error saving record:', error);
-      
+
       // For development, simulate a successful save
       const mockSavedRecord = {
         ...record,
@@ -204,7 +210,7 @@ class ApiService {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
       };
-      
+
       console.log('🔄 Using mock save for development:', mockSavedRecord);
       return mockSavedRecord;
     }
@@ -316,7 +322,7 @@ class ApiService {
           distribution_date: new Date().toISOString().split('T')[0],
           medicines_distributed: [
             "Paracetamol (15 patients)",
-            "ORS (8 patients)", 
+            "ORS (8 patients)",
             "Iron tablets (6 pregnant women)",
             "Zinc tablets (4 children)"
           ]

@@ -10,7 +10,77 @@ import os
 import sys
 import subprocess
 import json
+import requests
 from werkzeug.utils import secure_filename
+
+# LibreTranslate API function
+def translate_text(text, source_lang, target_lang="en"):
+    """
+    Translate text using LibreTranslate API
+    
+    Args:
+        text (str): Text to translate
+        source_lang (str): Source language code (e.g., 'hi' for Hindi)
+        target_lang (str): Target language code (default: 'en' for English)
+        
+    Returns:
+        str: Translated text or original text if translation fails
+    """
+    if not text or source_lang == target_lang:
+        return text
+        
+    try:
+        # Map language names to ISO language codes
+        language_codes = {
+            "english": "en",
+            "hindi": "hi",
+            "bengali": "bn",
+            "tamil": "ta",
+            "telugu": "te",
+            "marathi": "mr",
+            "gujarati": "gu",
+            "kannada": "kn", 
+            "punjabi": "pa",
+            "odia": "or",
+            "malayalam": "ml",
+            "urdu": "ur",
+            "assamese": "as"
+        }
+        
+        # Get ISO codes
+        source = language_codes.get(source_lang.lower(), source_lang)
+        target = language_codes.get(target_lang.lower(), target_lang)
+        
+        # Use LibreTranslate API
+        # You can configure this to use a self-hosted instance or public endpoints
+        api_url = "https://translate.argosopentech.com/translate"
+        
+        payload = {
+            "q": text,
+            "source": source,
+            "target": target,
+            "format": "text"
+        }
+        
+        headers = {
+            "Content-Type": "application/json"
+        }
+        
+        print(f"🌐 Translating from {source} to {target}...")
+        response = requests.post(api_url, json=payload, headers=headers, timeout=10)
+        
+        if response.status_code == 200:
+            result = response.json()
+            translated_text = result.get("translatedText", text)
+            print(f"✅ Translation successful")
+            return translated_text
+        else:
+            print(f"❌ Translation API error: {response.status_code} - {response.text}")
+            return text
+            
+    except Exception as e:
+        print(f"❌ Translation error: {e}")
+        return text  # Return original text if translation fails
 
 # Import your existing processing function
 # We'll need to modify the existing script to be importable
@@ -298,9 +368,16 @@ def generate_diagnosis_from_symptoms(symptoms, transcript, language='english'):
         else:
             return f"Symptoms: {symptom_list} - evaluation needed"
 
-def process_audio_file(audio_path, form_type, language='english'):
+def process_audio_file(audio_path, form_type, language='english', translate_to_english=True, keep_original=True):
     """
-    Process audio file using Whisper for transcription
+    Process audio file using Whisper for transcription with optional translation
+    
+    Args:
+        audio_path (str): Path to the audio file
+        form_type (str): Type of medical form being processed
+        language (str): Language preference for processing
+        translate_to_english (bool): Whether to translate non-English transcripts to English
+        keep_original (bool): Whether to keep original text alongside translation
     """
     try:
         import subprocess
@@ -660,6 +737,12 @@ def process_audio_file(audio_path, form_type, language='english'):
             import re
             clean_transcript = re.sub(r'\d{2}:\d{2}:\d{2}\.\d{3} --> \d{2}:\d{2}:\d{2}\.\d{3}\s*', '', transcript)
             clean_transcript = clean_transcript.strip() if clean_transcript else ""
+            
+        # Perform translation if needed and language is not English
+        translated_transcript = None
+        if translate_to_english and language.lower() != "english" and clean_transcript:
+            print(f"🔄 Translating transcript from {language} to English")
+            translated_transcript = translate_text(clean_transcript, language, "english")
         
         # Extract symptoms for better categorization
         symptoms = []
@@ -696,18 +779,41 @@ def process_audio_file(audio_path, form_type, language='english'):
             },
             "audio_details": {
                 "transcript": clean_transcript,
+                "translated_transcript": translated_transcript if translated_transcript else None,
                 "language": language,
-                "processing_method": "Whisper + Advanced ASHA Extraction"
+                "translation_enabled": translate_to_english,
+                "processing_method": "Whisper + LibreTranslate + Advanced ASHA Extraction"
             },
             "asha_notes": asha_notes if 'asha_notes' in locals() else "",
             "patient_info": {
                 "patient_name": patient_name,
                 "summary": summary,
                 "transcript": clean_transcript,
+                "translated_transcript": translated_transcript if 'translated_transcript' in locals() else None,
                 "symptoms": symptoms,
                 "form_type": form_type.replace('_', ' ').title(),
                 "language": language,
                 "confidence": confidence_score if 'confidence_score' in locals() else 0.85
+            },
+            "language_options": {
+                "original_language": language,
+                "translation_enabled": translate_to_english,
+                "show_all_results": show_all_results,
+                "available_languages": [
+                    {"code": "en", "name": "English"},
+                    {"code": "hi", "name": "Hindi"},
+                    {"code": "bn", "name": "Bengali"},
+                    {"code": "ta", "name": "Tamil"},
+                    {"code": "te", "name": "Telugu"},
+                    {"code": "mr", "name": "Marathi"},
+                    {"code": "gu", "name": "Gujarati"},
+                    {"code": "kn", "name": "Kannada"},
+                    {"code": "pa", "name": "Punjabi"},
+                    {"code": "or", "name": "Odia"},
+                    {"code": "ml", "name": "Malayalam"},
+                    {"code": "ur", "name": "Urdu"},
+                    {"code": "as", "name": "Assamese"}
+                ]
             }
         }
         
@@ -757,6 +863,13 @@ def process_audio():
         file = request.files['audio']
         form_type = request.form.get('form_type', 'general_health')
         language = request.form.get('language', 'english')
+        translate_to_english = request.form.get('translate', 'true').lower() == 'true'
+        show_all_results = request.form.get('all_results', 'false').lower() == 'true'
+        
+        print(f"📝 Form type: {form_type}")
+        print(f"🌐 Language: {language}")
+        print(f"🔄 Translate to English: {translate_to_english}")
+        print(f"👁️ Show all results: {show_all_results}")
         
         if file.filename == '':
             return jsonify({'error': 'No file selected'}), 400
@@ -785,8 +898,21 @@ def process_audio():
                 print(f"Error reading file header: {e}")
             
             try:
-                # Process the audio file
-                result = process_audio_file(temp_path, form_type, language)
+                # Get translation parameters
+                translate_to_english = request.form.get('translate_to_english', 'true').lower() == 'true'
+                keep_original = request.form.get('keep_original', 'true').lower() == 'true'
+                
+                print(f"🔄 Translate to English: {translate_to_english}")
+                print(f"🔄 Keep original text: {keep_original}")
+                
+                # Process the audio file with translation options
+                result = process_audio_file(
+                    temp_path, 
+                    form_type, 
+                    language, 
+                    translate_to_english, 
+                    keep_original
+                )
                 
                 # Clean up temporary file
                 if os.path.exists(temp_path):
@@ -998,6 +1124,109 @@ def health_check():
         "version": "1.0.0"
     })
 
+@app.route('/api/heatmap-data', methods=['GET'])
+def get_heatmap_data():
+    """
+    Get disease/symptom distribution data for heatmap visualization
+    """
+    try:
+        from supabase_integration import ASHADatabase
+        import json
+        
+        # Load Supabase config
+        config_path = "supabase_config.json"
+        if os.path.exists(config_path):
+            with open(config_path, 'r') as f:
+                config = json.load(f)
+            
+            # Initialize database
+            db = ASHADatabase(config['url'], config['anon_key'])
+            
+            # Get all records with symptoms data
+            records_result = db.supabase.table('asha_records').select('*').execute()
+            
+            if not records_result.data:
+                # Return dummy data if no records
+                return jsonify({
+                    "status": "success",
+                    "data": [
+                        { "village": "No Data", "diseases": {"fever": 0, "cough": 0, "diarrhea": 0, "headache": 0} }
+                    ]
+                })
+            
+            # Process records to count symptoms by village/location
+            village_symptoms = {}
+            
+            for record in records_result.data:
+                # Extract village from record_data or use default
+                record_data = record.get('record_data', {})
+                village = record_data.get('village', 'Unknown')
+                
+                # If no village in record_data, use a default based on patient name
+                if village == 'Unknown':
+                    patient_name = record.get('patient_name', '')
+                    if 'Child' in patient_name:
+                        village = 'Rampur'
+                    elif 'Pregnant' in patient_name:
+                        village = 'Shivganj'
+                    else:
+                        village = ['Krishnanagar', 'Mahadevpur', 'Lakshmipur'][hash(patient_name) % 3]
+                
+                if village not in village_symptoms:
+                    village_symptoms[village] = {'fever': 0, 'cough': 0, 'diarrhea': 0, 'headache': 0, 'stomach_pain': 0}
+                
+                # Count symptoms
+                symptoms = record_data.get('symptoms', [])
+                if isinstance(symptoms, str):
+                    symptoms = [symptoms]
+                
+                for symptom in symptoms:
+                    symptom_lower = symptom.lower().replace('_', '').replace(' ', '')
+                    if 'fever' in symptom_lower or 'temperature' in symptom_lower:
+                        village_symptoms[village]['fever'] += 1
+                    elif 'cough' in symptom_lower:
+                        village_symptoms[village]['cough'] += 1
+                    elif 'diarrhea' in symptom_lower or 'loose' in symptom_lower:
+                        village_symptoms[village]['diarrhea'] += 1
+                    elif 'headache' in symptom_lower or 'head' in symptom_lower:
+                        village_symptoms[village]['headache'] += 1
+                    elif 'stomach' in symptom_lower or 'abdomen' in symptom_lower:
+                        village_symptoms[village]['stomach_pain'] += 1
+            
+            # Convert to heatmap format
+            heatmap_data = []
+            for village, symptoms in village_symptoms.items():
+                heatmap_data.append({
+                    "village": village,
+                    "diseases": symptoms
+                })
+            
+            return jsonify({
+                "status": "success",
+                "data": heatmap_data,
+                "total_records": len(records_result.data),
+                "villages_count": len(village_symptoms)
+            })
+            
+        else:
+            # Return dummy data if no Supabase config
+            return jsonify({
+                "status": "success",
+                "data": [
+                    { "village": "Rampur", "diseases": {"fever": 12, "cough": 8, "diarrhea": 3, "headache": 5, "stomach_pain": 2} },
+                    { "village": "Shivganj", "diseases": {"fever": 5, "cough": 2, "diarrhea": 7, "headache": 1, "stomach_pain": 4} },
+                    { "village": "Krishnanagar", "diseases": {"fever": 9, "cough": 4, "diarrhea": 2, "headache": 3, "stomach_pain": 1} }
+                ]
+            })
+            
+    except Exception as e:
+        print(f"Heatmap API error: {e}")
+        return jsonify({
+            "status": "error",
+            "message": str(e),
+            "data": []
+        }), 500
+
 @app.route('/', methods=['GET'])
 def index():
     """
@@ -1009,6 +1238,7 @@ def index():
             "/api/process-audio",
             "/api/records", 
             "/api/statistics",
+            "/api/heatmap-data",
             "/api/health"
         ]
     })

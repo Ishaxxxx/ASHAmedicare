@@ -107,10 +107,16 @@ If the backend is unavailable, the interface uses mock data for demonstration pu
 - Modify colors and themes in component CSS files
 - Responsive breakpoints defined for mobile/tablet/desktop
 
+
 ### Language Content
-- Update translations in `src/contexts/LanguageProvider.js`
-- Add new languages by extending the translations object
-- Form labels and content can be customized per language
+- The entire interface language can be set using the dropdown in the app header (top right). This updates all UI text instantly.
+- The selected language is saved and restored automatically.
+- To customize translations or add new languages, edit the `translations` object in `src/components/LanguageProvider.js`.
+- To add a new language:
+	1. Add your language to the `languageOptions` array in `Header.js` and `FormSelector.js`.
+	2. Extend the `translations` object in `LanguageProvider.js` with your language's translations for each key.
+	3. Use the `t('key')` function in components to display translated text.
+- All form labels, navigation, and content will update based on the selected language.
 
 ### Medical Forms
 - Add new form types in `src/components/FormSelector.js`

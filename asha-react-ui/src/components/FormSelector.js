@@ -77,7 +77,18 @@ const FormSelector = ({ selectedFormType, onFormTypeChange, language, onLanguage
 
   const languageOptions = [
     { value: 'english', label: 'English' },
-    { value: 'hindi', label: 'हिंदी' },
+    { value: 'hindi', label: 'हिन्दी (Hindi)' },
+    { value: 'bengali', label: 'বাংলা (Bengali)' },
+    { value: 'tamil', label: 'தமிழ் (Tamil)' },
+    { value: 'telugu', label: 'తెలుగు (Telugu)' },
+    { value: 'marathi', label: 'मराठी (Marathi)' },
+    { value: 'gujarati', label: 'ગુજરાતી (Gujarati)' },
+    { value: 'kannada', label: 'ಕನ್ನಡ (Kannada)' },
+    { value: 'punjabi', label: 'ਪੰਜਾਬੀ (Punjabi)' },
+    { value: 'odia', label: 'ଓଡ଼ିଆ (Odia)' },
+    { value: 'malayalam', label: 'മലയാളം (Malayalam)' },
+    { value: 'urdu', label: 'اردو (Urdu)' },
+    { value: 'assamese', label: 'অসমীয়া (Assamese)' },
     { value: 'bilingual', label: 'Both / दोनों' }
   ];
 
@@ -91,23 +102,25 @@ const FormSelector = ({ selectedFormType, onFormTypeChange, language, onLanguage
         <h3 className={`heading-3 ${getCurrentLanguageClass()}`}>
           📋 {language === 'hindi' ? 'फॉर्म प्रकार चुनें' : 'Select Form Type'}
         </h3>
-        
+
         {/* Language Selector */}
-        <div className="language-selector-inline">
-          <label className="form-label">
-            🌐 {t('language')}
-          </label>
-          <select
-            value={language}
-            onChange={(e) => onLanguageChange(e.target.value)}
-            className="form-select language-select"
-          >
-            {languageOptions.map(option => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+        <div className="language-options-container">
+          <div className="language-selector-inline">
+            <label className="form-label">
+              🌐 {t('input_language')}
+            </label>
+            <select
+              value={language}
+              onChange={(e) => onLanguageChange(e.target.value)}
+              className="form-select language-select"
+            >
+              {languageOptions.map(option => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
@@ -115,7 +128,7 @@ const FormSelector = ({ selectedFormType, onFormTypeChange, language, onLanguage
         {formTypes.map((form) => {
           const IconComponent = form.icon;
           const isSelected = selectedFormType === form.value;
-          
+
           return (
             <div
               key={form.value}
@@ -134,7 +147,7 @@ const FormSelector = ({ selectedFormType, onFormTypeChange, language, onLanguage
                   {isSelected && <div className="selection-dot"></div>}
                 </div>
               </div>
-              
+
               <div className="form-card-content">
                 <h4 className={`form-title ${getCurrentLanguageClass()}`}>
                   {form.title}

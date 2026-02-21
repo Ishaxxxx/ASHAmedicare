@@ -11,6 +11,8 @@ import VoiceRecorder from './components/VoiceRecorder';
 import RecordsViewer from './components/RecordsViewer';
 import Help from './components/Help';
 import VisitScheduler from './components/VisitScheduler';
+import SurakshLink from './components/SurakshLink';
+import AdminProfile from './components/AdminProfile';
 import LanguageProvider from './components/LanguageProvider';
 
 // Styles
@@ -20,7 +22,8 @@ function App() {
   const [language, setLanguage] = useState('english');
   const [currentUser, setCurrentUser] = useState({
     name: 'ASHA Worker',
-    location: 'Primary Health Center'
+    location: 'Primary Health Center',
+    isAdmin: true // Set to true for admin users
   });
 
   // Load language preference from localStorage
@@ -41,60 +44,81 @@ function App() {
     <LanguageProvider language={language}>
       <Router>
         <div className="app">
-          <Header 
+          <Header
             language={language}
             onLanguageChange={handleLanguageChange}
             currentUser={currentUser}
           />
-          
+
           <Navigation language={language} />
-          
+
           <main className="main-content">
             <Routes>
-              <Route 
-                path="/" 
+              <Route
+                path="/admin"
                 element={
-                  <Dashboard 
+                  currentUser.isAdmin ? (
+                    <AdminProfile language={language} currentUser={currentUser} />
+                  ) : (
+                    <div style={{ padding: '2rem', textAlign: 'center' }}>
+                      <h2>Access Denied</h2>
+                      <p>You do not have admin privileges.</p>
+                    </div>
+                  )
+                }
+              />
+              <Route
+                path="/"
+                element={
+                  <Dashboard
                     language={language}
                     currentUser={currentUser}
                   />
-                } 
+                }
               />
-              <Route 
-                path="/record" 
+              <Route
+                path="/record"
                 element={
-                  <VoiceRecorder 
+                  <VoiceRecorder
                     language={language}
                   />
-                } 
+                }
               />
-              <Route 
-                path="/records" 
+              <Route
+                path="/records"
                 element={
-                  <RecordsViewer 
+                  <RecordsViewer
                     language={language}
                   />
-                } 
+                }
               />
-              <Route 
-                path="/scheduler" 
+              <Route
+                path="/surakshlink"
                 element={
-                  <VisitScheduler 
+                  <SurakshLink
                     language={language}
                   />
-                } 
+                }
               />
-              <Route 
-                path="/help" 
+              <Route
+                path="/scheduler"
                 element={
-                  <Help 
+                  <VisitScheduler
                     language={language}
                   />
-                } 
+                }
+              />
+              <Route
+                path="/help"
+                element={
+                  <Help
+                    language={language}
+                  />
+                }
               />
             </Routes>
           </main>
-          
+
           <ToastContainer
             position="top-right"
             autoClose={5000}

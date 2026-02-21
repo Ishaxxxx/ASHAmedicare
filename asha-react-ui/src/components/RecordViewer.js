@@ -16,10 +16,10 @@ const RecordViewer = ({ record, language, onRecordSaved }) => {
 
   const downloadRecord = () => {
     const dataStr = JSON.stringify(record, null, 2);
-    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
-    
+    const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+
     const exportFileDefaultName = `asha_record_${Date.now()}.json`;
-    
+
     const linkElement = document.createElement('a');
     linkElement.setAttribute('href', dataUri);
     linkElement.setAttribute('download', exportFileDefaultName);
@@ -30,26 +30,26 @@ const RecordViewer = ({ record, language, onRecordSaved }) => {
     if (isSaving || isSaved) return;
 
     setIsSaving(true);
-    
+
     try {
       const savedRecord = await apiService.saveRecord(record);
       setIsSaved(true);
-      
+
       toast.success(
-        language === 'hindi' 
-          ? 'रिपोर्ट सफलतापूर्वक सेव की गई' 
+        language === 'hindi'
+          ? 'रिपोर्ट सफलतापूर्वक सेव की गई'
           : 'Report saved successfully'
       );
-      
+
       // Trigger refresh events for RecordsViewer
       console.log('🔄 Triggering record refresh events...');
-      
+
       // Custom event
       window.dispatchEvent(new CustomEvent('recordSaved', { detail: savedRecord }));
-      
+
       // localStorage trigger (fallback)
       localStorage.setItem('asha-records-refresh', Date.now().toString());
-      
+
       // Notify parent component if callback provided
       if (onRecordSaved) {
         onRecordSaved(savedRecord);
@@ -57,8 +57,8 @@ const RecordViewer = ({ record, language, onRecordSaved }) => {
     } catch (error) {
       console.error('Error saving record:', error);
       toast.error(
-        language === 'hindi' 
-          ? 'रिपोर्ट सेव करने में त्रुटि' 
+        language === 'hindi'
+          ? 'रिपोर्ट सेव करने में त्रुटि'
           : 'Failed to save report'
       );
     } finally {
@@ -138,11 +138,11 @@ const RecordViewer = ({ record, language, onRecordSaved }) => {
               📋 {language === 'hindi' ? 'मेडिकल रिकॉर्ड' : 'Medical Record'}
             </h2>
           </div>
-          
+
           <div className="record-actions">
             {!isSaved && (
-              <button 
-                onClick={saveRecord} 
+              <button
+                onClick={saveRecord}
                 className="save-btn"
                 disabled={isSaving}
               >
@@ -159,14 +159,14 @@ const RecordViewer = ({ record, language, onRecordSaved }) => {
                 )}
               </button>
             )}
-            
+
             {isSaved && (
               <button className="saved-btn" disabled>
                 <FaCheck />
                 {language === 'hindi' ? 'सेव हो गई' : 'Saved'}
               </button>
             )}
-            
+
             <button onClick={downloadRecord} className="download-btn">
               <FaDownload />
               {language === 'hindi' ? 'डाउनलोड' : 'Download'}
@@ -180,12 +180,12 @@ const RecordViewer = ({ record, language, onRecordSaved }) => {
         <div className="patient-avatar">
           <FaUser />
         </div>
-        
+
         <div className="patient-details">
           <h3 className={`patient-name ${getCurrentLanguageClass()}`}>
             {patientInfo.name || 'Not specified'}
           </h3>
-          
+
           <div className="patient-meta">
             <div className="meta-item">
               <span className="meta-label">
@@ -195,7 +195,7 @@ const RecordViewer = ({ record, language, onRecordSaved }) => {
                 {patientInfo.age || patientInfo.age_years || 'Not specified'}
               </span>
             </div>
-            
+
             <div className="meta-item">
               <span className="meta-label">
                 {language === 'hindi' ? 'लिंग' : 'Gender'}:
@@ -204,7 +204,7 @@ const RecordViewer = ({ record, language, onRecordSaved }) => {
                 {patientInfo.gender || 'Not specified'}
               </span>
             </div>
-            
+
             <div className="meta-item">
               <span className="meta-label">
                 {language === 'hindi' ? 'दिनांक' : 'Date'}:
@@ -216,7 +216,7 @@ const RecordViewer = ({ record, language, onRecordSaved }) => {
             </div>
           </div>
         </div>
-        
+
         {/* Confidence Score */}
         {record.confidence_score && (
           <div className="confidence-score">
@@ -224,7 +224,7 @@ const RecordViewer = ({ record, language, onRecordSaved }) => {
               {language === 'hindi' ? 'AI विश्वसनीयता' : 'AI Confidence'}
             </div>
             <div className="confidence-bar">
-              <div 
+              <div
                 className="confidence-fill"
                 style={{ width: `${record.confidence_score * 100}%` }}
               ></div>
@@ -259,11 +259,11 @@ const RecordViewer = ({ record, language, onRecordSaved }) => {
         {activeTab === 'summary' && (
           <SummaryTab record={record} language={language} />
         )}
-        
+
         {activeTab === 'details' && (
           <DetailsTab record={record} language={language} />
         )}
-        
+
         {activeTab === 'vitals' && (
           <VitalsTab record={record} language={language} />
         )}
@@ -285,7 +285,7 @@ const RecordViewer = ({ record, language, onRecordSaved }) => {
 // Summary Tab Component
 const SummaryTab = ({ record, language }) => {
   const { getCurrentLanguageClass } = useLanguage();
-  
+
   const formatDate = (dateString) => {
     try {
       return new Date(dateString).toLocaleString();
@@ -299,7 +299,7 @@ const SummaryTab = ({ record, language }) => {
       <h3 className={`tab-title ${getCurrentLanguageClass()}`}>
         📝 {language === 'hindi' ? 'मुख्य जानकारी' : 'Key Information'}
       </h3>
-      
+
       <div className="summary-grid">
         {/* ASHA Worker Info */}
         <div className="summary-card">
@@ -338,16 +338,25 @@ const SummaryTab = ({ record, language }) => {
               <h4>{language === 'hindi' ? 'रोगी की जानकारी' : 'Patient Info'}</h4>
               <div className="patient-summary">
                 <div className="summary-item">
-                  <strong>{language === 'hindi' ? 'रोगी का नाम' : 'Patient Name'}:</strong> 
+                  <strong>{language === 'hindi' ? 'रोगी का नाम' : 'Patient Name'}:</strong>
                   {record.patient_info.patient_name || 'Audio File'}
                 </div>
                 <div className="summary-item">
-                  <strong>{language === 'hindi' ? 'सारांश' : 'Summary'}:</strong> 
+                  <strong>{language === 'hindi' ? 'सारांश' : 'Summary'}:</strong>
                   {record.patient_info.summary || 'Patient Visit - Based on audio recording'}
                 </div>
+
+                {/* Display translated content if available */}
+                {record.patient_info && record.patient_info.translated_transcript && (
+                  <div className="summary-item translated-content">
+                    <strong>{language === 'hindi' ? 'अंग्रेजी अनुवाद' : 'English Translation'}:</strong>
+                    <p className="translated-text">{record.patient_info.translated_transcript}</p>
+                  </div>
+                )}
+
                 {record.patient_info.symptoms && record.patient_info.symptoms.length > 0 && (
                   <div className="summary-item">
-                    <strong>{language === 'hindi' ? 'लक्षण' : 'Symptoms'}:</strong> 
+                    <strong>{language === 'hindi' ? 'लक्षण' : 'Symptoms'}:</strong>
                     {record.patient_info.symptoms.join(', ')}
                   </div>
                 )}
@@ -394,10 +403,10 @@ const SummaryTab = ({ record, language }) => {
 // Details Tab Component
 const DetailsTab = ({ record, language }) => {
   const { getCurrentLanguageClass } = useLanguage();
-  
+
   const renderDetailField = (label, value) => {
     if (!value || (Array.isArray(value) && value.length === 0)) return null;
-    
+
     return (
       <div className="detail-field">
         <div className="detail-label">{label}:</div>
@@ -413,22 +422,22 @@ const DetailsTab = ({ record, language }) => {
       <h3 className={`tab-title ${getCurrentLanguageClass()}`}>
         📄 {language === 'hindi' ? 'विस्तृत चिकित्सा रिकॉर्ड' : 'Detailed Medical Record'}
       </h3>
-      
+
       <div className="details-content">
         {/* Patient Demographics */}
         {record.patient_details && (
           <div className="detail-section">
             <h4>{language === 'hindi' ? 'रोगी विवरण' : 'Patient Demographics'}</h4>
             {renderDetailField(
-              language === 'hindi' ? 'रोगी का नाम' : 'Patient Name', 
+              language === 'hindi' ? 'रोगी का नाम' : 'Patient Name',
               record.patient_details.name
             )}
             {renderDetailField(
-              language === 'hindi' ? 'आयु' : 'Age', 
+              language === 'hindi' ? 'आयु' : 'Age',
               record.patient_details.age
             )}
             {renderDetailField(
-              language === 'hindi' ? 'लिंग' : 'Gender', 
+              language === 'hindi' ? 'लिंग' : 'Gender',
               record.patient_details.gender
             )}
           </div>
@@ -439,19 +448,19 @@ const DetailsTab = ({ record, language }) => {
           <div className="detail-section">
             <h4>{language === 'hindi' ? 'मुलाकात विवरण' : 'Visit Details'}</h4>
             {renderDetailField(
-              language === 'hindi' ? 'लक्षण' : 'Symptoms', 
+              language === 'hindi' ? 'लक्षण' : 'Symptoms',
               record.visit_details.symptoms
             )}
             {renderDetailField(
-              language === 'hindi' ? 'महत्वपूर्ण संकेत' : 'Vital Signs', 
+              language === 'hindi' ? 'महत्वपूर्ण संकेत' : 'Vital Signs',
               record.visit_details.vital_signs
             )}
             {renderDetailField(
-              language === 'hindi' ? 'निदान' : 'Diagnosis', 
+              language === 'hindi' ? 'निदान' : 'Diagnosis',
               record.visit_details.diagnosis
             )}
             {renderDetailField(
-              language === 'hindi' ? 'विश्वसनीयता स्कोर' : 'Confidence Score', 
+              language === 'hindi' ? 'विश्वसनीयता स्कोर' : 'Confidence Score',
               record.visit_details.confidence_score ? `${Math.round(record.visit_details.confidence_score * 100)}%` : null
             )}
           </div>
@@ -462,15 +471,15 @@ const DetailsTab = ({ record, language }) => {
           <div className="detail-section">
             <h4>{language === 'hindi' ? 'उपचार विवरण' : 'Treatment Details'}</h4>
             {renderDetailField(
-              language === 'hindi' ? 'दी गई दवाइयां' : 'Medicines Given', 
+              language === 'hindi' ? 'दी गई दवाइयां' : 'Medicines Given',
               record.treatment.medicines_given
             )}
             {renderDetailField(
-              language === 'hindi' ? 'रेफरल आवश्यक' : 'Referral Needed', 
+              language === 'hindi' ? 'रेफरल आवश्यक' : 'Referral Needed',
               record.treatment.referral_needed
             )}
             {renderDetailField(
-              language === 'hindi' ? 'फॉलोअप तारीख' : 'Follow-up Date', 
+              language === 'hindi' ? 'फॉलोअप तारीख' : 'Follow-up Date',
               record.treatment.followup_date
             )}
           </div>
@@ -484,11 +493,11 @@ const DetailsTab = ({ record, language }) => {
               {record.audio_details.transcript}
             </div>
             {renderDetailField(
-              language === 'hindi' ? 'भाषा' : 'Language', 
+              language === 'hindi' ? 'भाषा' : 'Language',
               record.audio_details.language
             )}
             {renderDetailField(
-              language === 'hindi' ? 'प्रसंस्करण विधि' : 'Processing Method', 
+              language === 'hindi' ? 'प्रसंस्करण विधि' : 'Processing Method',
               record.audio_details.processing_method
             )}
           </div>
@@ -508,27 +517,27 @@ const DetailsTab = ({ record, language }) => {
         <div className="detail-section">
           <h4>{language === 'hindi' ? 'रिकॉर्ड मेटाडेटा' : 'Record Metadata'}</h4>
           {renderDetailField(
-            language === 'hindi' ? 'रिकॉर्ड ID' : 'Record ID', 
+            language === 'hindi' ? 'रिकॉर्ड ID' : 'Record ID',
             record.record_id
           )}
           {renderDetailField(
-            language === 'hindi' ? 'फॉर्म प्रकार' : 'Form Type', 
+            language === 'hindi' ? 'फॉर्म प्रकार' : 'Form Type',
             record.form_type
           )}
           {renderDetailField(
-            language === 'hindi' ? 'ASHA कार्यकर्ता' : 'ASHA Worker', 
+            language === 'hindi' ? 'ASHA कार्यकर्ता' : 'ASHA Worker',
             record.asha_worker
           )}
           {renderDetailField(
-            language === 'hindi' ? 'स्थान' : 'Location', 
+            language === 'hindi' ? 'स्थान' : 'Location',
             record.location
           )}
           {renderDetailField(
-            language === 'hindi' ? 'प्रसंस्करण समय' : 'Processing Time', 
+            language === 'hindi' ? 'प्रसंस्करण समय' : 'Processing Time',
             record.processing_time
           )}
           {renderDetailField(
-            language === 'hindi' ? 'टाइमस्टैम्प' : 'Timestamp', 
+            language === 'hindi' ? 'टाइमस्टैम्प' : 'Timestamp',
             new Date(record.timestamp).toLocaleString()
           )}
         </div>
@@ -540,21 +549,21 @@ const DetailsTab = ({ record, language }) => {
 // Vitals Tab Component
 const VitalsTab = ({ record, language }) => {
   const { getCurrentLanguageClass } = useLanguage();
-  
+
   const extractVitals = () => {
     const vitals = [];
-    
+
     // Check visit_details for vital signs
-    if (record.visit_details?.vital_signs && 
-        record.visit_details.vital_signs !== "Not recorded" && 
-        record.visit_details.vital_signs !== "Not specified") {
-      
+    if (record.visit_details?.vital_signs &&
+      record.visit_details.vital_signs !== "Not recorded" &&
+      record.visit_details.vital_signs !== "Not specified") {
+
       const vitalSigns = record.visit_details.vital_signs;
-      
+
       // If it's a formatted string like "Temp: 101°F, BP: 120/80"
       if (typeof vitalSigns === 'string' && vitalSigns.includes(':')) {
         const vitalPairs = vitalSigns.split(',').map(pair => pair.trim());
-        
+
         vitalPairs.forEach(pair => {
           const [label, value] = pair.split(':').map(part => part.trim());
           if (label && value) {
@@ -562,7 +571,7 @@ const VitalsTab = ({ record, language }) => {
             if (language === 'hindi') {
               const translations = {
                 'Temp': 'तापमान',
-                'Temperature': 'तापमान', 
+                'Temperature': 'तापमान',
                 'BP': 'ब्लड प्रेशर',
                 'Blood Pressure': 'ब्लड प्रेशर',
                 'HR': 'हृदय गति',
@@ -572,7 +581,7 @@ const VitalsTab = ({ record, language }) => {
               };
               translatedLabel = translations[label] || label;
             }
-            
+
             vitals.push({
               label: translatedLabel,
               value: value
@@ -587,7 +596,7 @@ const VitalsTab = ({ record, language }) => {
         });
       }
     }
-    
+
     // Check for individual vital sign fields
     if (record.patient_details) {
       if (record.patient_details.temperature) {
@@ -596,14 +605,14 @@ const VitalsTab = ({ record, language }) => {
           value: record.patient_details.temperature
         });
       }
-      
+
       if (record.patient_details.blood_pressure) {
         vitals.push({
           label: language === 'hindi' ? 'ब्लड प्रेशर' : 'Blood Pressure',
           value: record.patient_details.blood_pressure
         });
       }
-      
+
       if (record.patient_details.heart_rate) {
         vitals.push({
           label: language === 'hindi' ? 'हृदय गति' : 'Heart Rate',
@@ -611,7 +620,7 @@ const VitalsTab = ({ record, language }) => {
         });
       }
     }
-    
+
     // Check pregnancy details for ANC visits
     if (record.pregnancy_details) {
       if (record.pregnancy_details.blood_pressure) {
@@ -620,14 +629,14 @@ const VitalsTab = ({ record, language }) => {
           value: record.pregnancy_details.blood_pressure
         });
       }
-      
+
       if (record.pregnancy_details.weight) {
         vitals.push({
           label: language === 'hindi' ? 'वजन' : 'Weight',
           value: record.pregnancy_details.weight
         });
       }
-      
+
       if (record.pregnancy_details.hemoglobin) {
         vitals.push({
           label: language === 'hindi' ? 'हीमोग्लोबिन' : 'Hemoglobin',
@@ -635,7 +644,7 @@ const VitalsTab = ({ record, language }) => {
         });
       }
     }
-    
+
     // Check treatment details
     if (record.treatment_details?.current_weight) {
       vitals.push({
@@ -643,7 +652,7 @@ const VitalsTab = ({ record, language }) => {
         value: record.treatment_details.current_weight
       });
     }
-    
+
     return vitals;
   };
 
@@ -654,7 +663,7 @@ const VitalsTab = ({ record, language }) => {
       <h3 className={`tab-title ${getCurrentLanguageClass()}`}>
         ❤️ {language === 'hindi' ? 'महत्वपूर्ण संकेत' : 'Vital Signs'}
       </h3>
-      
+
       {vitals.length > 0 ? (
         <div className="vitals-grid">
           {vitals.map((vital, index) => (
@@ -669,8 +678,8 @@ const VitalsTab = ({ record, language }) => {
           <div className="no-vitals-message">
             <span className="no-vitals-icon">🩺</span>
             <p className={getCurrentLanguageClass()}>
-              {language === 'hindi' 
-                ? 'कोई महत्वपूर्ण संकेत रिकॉर्ड नहीं किए गए' 
+              {language === 'hindi'
+                ? 'कोई महत्वपूर्ण संकेत रिकॉर्ड नहीं किए गए'
                 : 'No vital signs recorded'
               }
             </p>

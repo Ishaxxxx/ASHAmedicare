@@ -28,3 +28,6 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+
+# Ignore sensitive configuration files
+supabase_config.json

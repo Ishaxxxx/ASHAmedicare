@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { FaHome, FaMicrophone, FaFileAlt, FaQuestionCircle, FaCalendarAlt } from 'react-icons/fa';
+import { FaHome, FaMicrophone, FaFileAlt, FaQuestionCircle, FaCalendarAlt, FaShieldAlt, FaUserShield } from 'react-icons/fa';
 import { useLanguage } from './LanguageProvider';
 import './Navigation.css';
 
@@ -27,6 +27,12 @@ const Navigation = ({ language }) => {
       description: language === 'hindi' ? 'सभी रिकॉर्ड' : 'All Medical Records'
     },
     {
+      path: '/surakshlink',
+      icon: FaShieldAlt,
+      label: language === 'hindi' ? 'सुरक्षा लिंक' : 'SurakshLink',
+      description: language === 'hindi' ? 'सरकारी योजनाएं' : 'Government Schemes'
+    },
+    {
       path: '/scheduler',
       icon: FaCalendarAlt,
       label: language === 'hindi' ? 'यात्रा सूची' : 'Visit Schedule',
@@ -37,6 +43,12 @@ const Navigation = ({ language }) => {
       icon: FaQuestionCircle,
       label: t('help'),
       description: language === 'hindi' ? 'सहायता गाइड' : 'Help & Guide'
+    },
+    {
+      path: '/admin',
+      icon: FaUserShield,
+      label: language === 'hindi' ? 'एडमिन' : 'Admin',
+      description: language === 'hindi' ? 'हीट मैप और विश्लेषण' : 'Heat Map & Analytics'
     }
   ];
 
@@ -49,7 +61,7 @@ const Navigation = ({ language }) => {
             <NavLink
               key={item.path}
               to={item.path}
-              className={({ isActive }) => 
+              className={({ isActive }) =>
                 `nav-item ${isActive ? 'active' : ''}`
               }
             >

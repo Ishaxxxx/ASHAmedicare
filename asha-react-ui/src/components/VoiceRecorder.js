@@ -8,9 +8,26 @@ import RecordViewer from './RecordViewer';
 import apiService from '../services/apiService';
 import './VoiceRecorder.css';
 
+// Language options for voice recording
+const LANGUAGE_OPTIONS = [
+  { value: 'english', label: 'English', nativeLabel: 'English' },
+  { value: 'hindi', label: 'Hindi', nativeLabel: 'हिन्दी' },
+  { value: 'bengali', label: 'Bengali', nativeLabel: 'বাংলা' },
+  { value: 'tamil', label: 'Tamil', nativeLabel: 'தமிழ்' },
+  { value: 'telugu', label: 'Telugu', nativeLabel: 'తెలుగు' },
+  { value: 'marathi', label: 'Marathi', nativeLabel: 'मराठी' },
+  { value: 'gujarati', label: 'Gujarati', nativeLabel: 'ગુજરાતી' },
+  { value: 'kannada', label: 'Kannada', nativeLabel: 'ಕನ್ನಡ' },
+  { value: 'punjabi', label: 'Punjabi', nativeLabel: 'ਪੰਜਾਬੀ' },
+  { value: 'odia', label: 'Odia', nativeLabel: 'ଓଡ଼ିଆ' },
+  { value: 'malayalam', label: 'Malayalam', nativeLabel: 'മലയാളം' },
+  { value: 'urdu', label: 'Urdu', nativeLabel: 'اردو' },
+  { value: 'assamese', label: 'Assamese', nativeLabel: 'অসমীয়া' }
+];
+
 const VoiceRecorder = () => {
   const { t, getCurrentLanguageClass } = useLanguage();
-  
+
   // Recording states
   const [isRecording, setIsRecording] = useState(false);
   const [audioBlob, setAudioBlob] = useState(null);
@@ -20,11 +37,13 @@ const VoiceRecorder = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processedRecord, setProcessedRecord] = useState(null);
   const [savedRecord, setSavedRecord] = useState(null);
-  
+
   // Form states
   const [selectedFormType, setSelectedFormType] = useState('patient_visit');
   const [language, setLanguage] = useState('english');
-  
+  const [translateToEnglish, setTranslateToEnglish] = useState(true);
+  const [keepOriginal, setKeepOriginal] = useState(true);
+
   // Refs
   const mediaRecorderRef = useRef(null);
   const audioRef = useRef(null);
@@ -83,15 +102,15 @@ const VoiceRecorder = () => {
 
   const startRecording = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ 
+      const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           sampleRate: 16000  // 16kHz sample rate for better Whisper compatibility
-        } 
+        }
       });
       streamRef.current = stream;
-      
+
       // Try to use WAV format for better Whisper compatibility
       let options = {};
       if (MediaRecorder.isTypeSupported('audio/wav')) {
@@ -101,29 +120,29 @@ const VoiceRecorder = () => {
       } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
         options.mimeType = 'audio/mp4';
       }
-      
+
       console.log('Recording with options:', options);
-      
+
       const mediaRecorder = new MediaRecorder(stream, options);
       mediaRecorderRef.current = mediaRecorder;
-      
+
       const chunks = [];
-      
+
       mediaRecorder.ondataavailable = (event) => {
         if (event.data.size > 0) {
           chunks.push(event.data);
         }
       };
-      
+
       mediaRecorder.onstop = () => {
         const blob = new Blob(chunks, { type: 'audio/wav' });
         setAudioBlob(blob);
         setAudioUrl(URL.createObjectURL(blob));
-        
+
         // Stop the stream
         stream.getTracks().forEach(track => track.stop());
       };
-      
+
       mediaRecorder.start();
       setIsRecording(true);
       setRecordingTime(0);
@@ -131,7 +150,7 @@ const VoiceRecorder = () => {
       setAudioUrl(null);
       setProcessedRecord(null);
       setSavedRecord(null);
-      
+
       toast.success(language === 'hindi' ? 'रिकॉर्डिंग शुरू' : 'Recording started');
     } catch (error) {
       console.error('Error starting recording:', error);
@@ -178,9 +197,16 @@ const VoiceRecorder = () => {
 
     setIsProcessing(true);
     setSavedRecord(null); // Reset saved state when processing new audio
-    
+
     try {
-      const result = await apiService.processAudio(audioBlob, selectedFormType, language);
+      // Include translation options in the API request
+      const result = await apiService.processAudio(
+        audioBlob,
+        selectedFormType,
+        language,
+        translateToEnglish,
+        keepOriginal
+      );
       setProcessedRecord(result);
       toast.success(language === 'hindi' ? 'ऑडियो प्रोसेस हुआ' : 'Audio processed successfully');
     } catch (error) {
@@ -194,8 +220,8 @@ const VoiceRecorder = () => {
   const handleRecordSaved = (saved) => {
     setSavedRecord(saved);
     toast.success(
-      language === 'hindi' 
-        ? 'रिपोर्ट सफलतापूर्वक डेटाबेस में सेव की गई। अब आप इसे "View Records" में देख सकते हैं।' 
+      language === 'hindi'
+        ? 'रिपोर्ट सफलतापूर्वक डेटाबेस में सेव की गई। अब आप इसे "View Records" में देख सकते हैं।'
         : 'Report successfully saved to database. You can now view it in "View Records" section.'
     );
   };
@@ -220,7 +246,7 @@ const VoiceRecorder = () => {
           Voice Recording
         </h2>
         <p className="recorder-subtitle">
-          {language === 'hindi' 
+          {language === 'hindi'
             ? 'मरीज़ की जानकारी स्पष्ट रूप से बोलें'
             : 'Speak patient details clearly for accurate medical records'
           }
@@ -235,6 +261,41 @@ const VoiceRecorder = () => {
           language={language}
           onLanguageChange={setLanguage}
         />
+
+        {/* Translation Options */}
+        <div className="translation-options">
+          <div className="toggle-option">
+            <label className="toggle-switch">
+              <input
+                type="checkbox"
+                checked={translateToEnglish}
+                onChange={() => setTranslateToEnglish(!translateToEnglish)}
+              />
+              <span className="toggle-slider"></span>
+            </label>
+            <span className="toggle-label">
+              {language === 'english'
+                ? 'Auto-translate to English'
+                : 'स्वचालित अनुवाद (English)'}
+            </span>
+          </div>
+
+          <div className="toggle-option">
+            <label className="toggle-switch">
+              <input
+                type="checkbox"
+                checked={keepOriginal}
+                onChange={() => setKeepOriginal(!keepOriginal)}
+              />
+              <span className="toggle-slider"></span>
+            </label>
+            <span className="toggle-label">
+              {language === 'english'
+                ? 'Keep original language'
+                : 'मूल भाषा रखें'}
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Sample Input */}
@@ -279,7 +340,7 @@ const VoiceRecorder = () => {
                 {!isRecording ? t('start_recording') : t('stop_recording')}
               </h3>
               <p className={`text-sm ${getCurrentLanguageClass()}`}>
-                {language === 'hindi' 
+                {language === 'hindi'
                   ? 'माइक्रोफ़ोन बटन दबाकर रिकॉर्डिंग शुरू करें'
                   : 'Press the microphone button to start recording'
                 }
@@ -336,12 +397,12 @@ const VoiceRecorder = () => {
                 onClick={playAudio}
               >
                 {isPlaying ? <FaPause /> : <FaPlay />}
-                {isPlaying 
+                {isPlaying
                   ? (language === 'hindi' ? 'रोकें' : 'Pause')
                   : (language === 'hindi' ? 'चलाएं' : 'Play')
                 }
               </button>
-              
+
               <audio
                 ref={audioRef}
                 src={audioUrl}
@@ -382,9 +443,9 @@ const VoiceRecorder = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
         >
-          <RecordViewer 
-            record={processedRecord} 
-            language={language} 
+          <RecordViewer
+            record={processedRecord}
+            language={language}
             onRecordSaved={handleRecordSaved}
           />
         </motion.div>

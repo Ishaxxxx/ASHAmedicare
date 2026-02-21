@@ -17,16 +17,10 @@ const Header = ({ language, onLanguageChange, currentUser }) => {
       <div className="header-container">
         {/* Logo and Title */}
         <div className="header-brand">
-          <div className="header-logo">
-            ASHA
-          </div>
+          <div className="header-logo">ASHA</div>
           <div className="brand-text">
-            <h1 className={`header-title ${getCurrentLanguageClass()}`}>
-              {language === 'hindi' ? 'ASHA सहायक' : 'ASHA Digital Assistant'}
-            </h1>
-            <p className={`header-subtitle ${getCurrentLanguageClass()}`}>
-              {language === 'hindi' ? 'Health Worker Assistant' : 'Voice-to-Form Medical Records'}
-            </p>
+            <h1 className={`header-title ${getCurrentLanguageClass()}`}>{t('app_title')}</h1>
+            <p className={`header-subtitle ${getCurrentLanguageClass()}`}>{t('app_subtitle')}</p>
           </div>
         </div>
 
@@ -38,11 +32,11 @@ const Header = ({ language, onLanguageChange, currentUser }) => {
             <span className="status-text">System Active</span>
           </div>
 
-          {/* Language Selector */}
-          <div className="language-selector">
+          {/* Global Language Selector */}
+          <div className="language-selector" title="Change app language">
             <FaLanguage className="language-icon" />
-            <select 
-              value={language} 
+            <select
+              value={language}
               onChange={(e) => onLanguageChange(e.target.value)}
               className="language-select"
             >
@@ -56,9 +50,7 @@ const Header = ({ language, onLanguageChange, currentUser }) => {
 
           {/* User Info */}
           <div className="user-info">
-            <div className="user-avatar">
-              <FaUser />
-            </div>
+            <div className="user-avatar"><FaUser /></div>
             <div className="user-details">
               <span className="user-name">{currentUser.name}</span>
               <span className="user-location">
