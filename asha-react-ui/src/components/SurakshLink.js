@@ -270,8 +270,11 @@ const SurakshLink = ({ language }) => {
 
     if (isLoading) {
         return (
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh', fontSize: '1.5rem', color: '#007bff' }}>
-                <FaShieldAlt style={{ marginRight: '10px' }} /> Fetching real-time schemes...
+            <div className="loading">
+                <div className="loading-spinner"></div>
+                <span className="loading-text">
+                    {language === 'hindi' ? 'योजनाएं लोड हो रही हैं...' : 'Fetching real-time schemes...'}
+                </span>
             </div>
         );
     }
